@@ -1,0 +1,141 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+
+// previewFeatures = ["fullTextSearchPostgres"]
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum orderEventsStatus {
+  PENDING
+  ACCEPTED
+  OUT_FOR_DELIVER
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  name      String
+  email     String     @unique
+  role      Role       @default(USER)
+  password  String
+  address   Address[]
+  cartItem  CartItem[]
+  orders    Orders[]
+  // car_owner Car_owner?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@map("Users")
+}
+
+model Product {
+  id            Int             @id @default(autoincrement())
+  name          String
+  description   String
+  price         Float
+  tags          String
+  // category Category[] 
+  cartItem      CartItem[]
+  orderProducts OrderProducts[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  @@map("Products")
+}
+
+model Address {
+  id        Int      @id @default(autoincrement())
+  lineOne   String
+  lineTwo   String
+  city      String
+  pincode   String
+  country   String
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int      @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("Addresses")
+}
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int      @unique
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id])
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Orders {
+  id            Int             @id @default(autoincrement())
+  user          User            @relation(fields: [userId], references: [id])
+  userId        Int
+  adderss       String
+  orderProducts OrderProducts[]
+  orderEvents   OrderEvent[]
+  totalAmount   Float
+  status        String          @default("PENDING")
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+}
+
+model OrderProducts {
+  id        Int      @id @default(autoincrement())
+  order     Orders   @relation(fields: [orderId], references: [id])
+  orderId   Int
+  product   Product  @relation(fields: [productId], references: [id])
+  productId Int
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderEvent {
+  id        Int               @id @default(autoincrement())
+  order     Orders            @relation(fields: [orderId], references: [id])
+  orderId   Int
+  status    orderEventsStatus @default(PENDING)
+  createdAt DateTime          @default(now())
+}
+
+// model Category{
+//   id      Int      @id @default(autoincrement())
+//   name    String   @unique
+//   products Product[]
+//   createdAt DateTime @default(now())
+//   updatedAt DateTime @updatedAt
+// }
+
+// model Car_owner {
+
+//   @@map("Car_owners")
+//   id         Int      @id @default(autoincrement())
+//   bio        String @db.Text
+//   car_color  String
+//   car_model  String
+//   car_number String   @unique
+//   country    String
+//   user       User     @relation(fields: [userId], references: [id])
+//   userId     Int      @unique
+//   createdAt  DateTime @default(now())
+//   updatedAt  DateTime @updatedAt
+// }

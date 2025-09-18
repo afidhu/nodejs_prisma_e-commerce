@@ -1,0 +1,35 @@
+=>npx prisma studio
+
+///////// so as to write index.ts code must run command//
+ =>npm i --save-dev @types/express
+ =>npm install --save-dev ts-node typescript @types/node
+
+ //Then in package.json Add =>  "type": "module",  
+ then add at tsconfig.json=>"allowImportingTsExtensions": true, 
+
+//////create dotenv
+=>npm i dotenv
+
+ /////DB
+
+ DATABASE_URL="postgresql://postgres:2002afidhu@localhost:5432/prismaEcommerce"
+
+
+////////authentication
+=>npm i bcrypt
+=>npm i jsonwebtoken
+////////THEN /////
+=>npm install --save-dev @types/bcrypt
+=>   npm install --save-dev @types/jsonwebtoken
+
+
+
+//////////////////git /////
+
+echo "# nodejs_prisma_e-commerce" >> README.md
+git init
+git add .
+git commit -m "first commit"
+git branch -M main
+git remote add origin https://github.com/afidhu/nodejs_prisma_e-commerce.git
+git push -u origin main
